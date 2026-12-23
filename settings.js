@@ -29,6 +29,4 @@ window.SGS_SETTINGS = {
   motion: true,              /* false if an older screen feels slow */
   zoom: 1,                   /* 1.1 makes everything 10% larger */
   fullEmployeeIds: false,    /* false shows only the last four digits */
-  partnerLine: "GDSC × SGS Partnership",
-  partnerImage: "Google Developer Student Clubs and SGS Partnership (1).png"
 };
