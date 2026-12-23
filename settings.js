@@ -15,6 +15,14 @@ window.SGS_SETTINGS = {
   /* Tidy names: "as written in the data": "as shown on screen" */
   venueNames: { "HQ-Training Acadmey": "HQ Training Academy" },
 
+  /* Photo names spelled differently in instructors.js: "as written there": "the real file name" */
+  photoNames: {
+    "Musthafa.jpg": "Musthafa.jpeg",
+    "Tariq M.Alotaibi.jpeg": "Tariq M. Alotaibi.jpeg",
+    "Abduallah.jpeg": "Abdullah.jpeg",
+    "Abduallah Alshabaan.jpeg": "Abdullah Alshabaan.jpeg"
+  },
+
   touch: true,               /* false hides "Touch to find your class" on screens without touch */
   idleSeconds: 60,           /* back to the welcome scene after this long without a touch */
   miniSeconds: 10,           /* how long a mini screen shows each class */
