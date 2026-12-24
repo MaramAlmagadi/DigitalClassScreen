@@ -324,7 +324,7 @@ function parse(t){t=t.trim();if(t[0]==='['||t[0]==='{'){const j=JSON.parse(t);if
 function refresh(){
   const link=get('dataUrl','');
   if(link){const x=new XMLHttpRequest();x.open('GET',link+(link.indexOf('?')<0?'?':'&')+'t='+Date.now());x.timeout=20000;
-    x.onload=()=>{if(x.status<200||x.status>299)return;try{if(take(parse(x.responseText))){stamp(x.responseText);store.set('last',x.responseText);draw()}}catch(e){}};x.send();return}
+    x.onload=()=>{if(x.status<200||x.status>299)return;try{if(take(parse(x.responseText))){stamp(x.responseText);store.set('last',x.responseText);comeBack();draw()}}catch(e){}};x.send();return}
   /* no link: read classes.js again, so a replaced file shows up without restarting the screen */
   const s=document.createElement('script');s.src='classes.js?t='+Date.now();
   s.onload=()=>{s.parentNode.removeChild(s);if(fromFile())draw()};s.onerror=()=>s.parentNode.removeChild(s);document.body.appendChild(s);
@@ -351,6 +351,10 @@ let view='schedule',venue='',picked=null,open=null,who=null,week=0,idle=true,fre
 const mine=()=>classes.filter(c=>!venue||c.venue===venue);
 const sunday=d=>d-D(d*DAY).getUTCDay();
 function home(){venue=venueSet();if(venue&&venues().indexOf(venue)<0)venue='';picked=null;open=null;who=null;find='';view='schedule';week=0}
+/* An open class of today stays on screen until it ends, and comes back if the screen reloads meanwhile */
+let resume=store.get('open')||'';
+function stays(t){const c=open&&classes.filter(x=>x.key===open)[0];return !!c&&day(c.s)===day(t)&&t<c.e}
+function comeBack(){if(!resume||!classes.length)return;const k=resume;resume='';if(!idle)return;open=k;if(stays(now()))idle=false;else open=null}
 /* the week to start on: this one, or the next one once this week's classes are over */
 function baseWeek(){const t=now(),w=sunday(day(t));if(!mine().some(c=>c.e>t&&sunday(day(c.s))===w)){const n=mine().filter(c=>c.s>t)[0];if(n&&D(t).getUTCDay()>3)return sunday(day(n.s))}return w}
 function startDay(){const t=now(),d=day(t);if(mine().some(c=>day(c.s)===d))return d;const n=mine().filter(c=>c.s>t)[0];return n&&sunday(day(n.s))===baseWeek()?day(n.s):Math.max(d,baseWeek())}
@@ -442,8 +446,10 @@ function draw(anim){
   if(idle&&!panel){ /* only the words change here, so the scene keeps moving smoothly */
     if(!welcomed){app.innerHTML=welcome(t);welcomed=true}
     else{document.getElementById('wt').textContent=hm(t);document.getElementById('wd').textContent=longDate(day(t));document.getElementById('wn').innerHTML=upNext(t)}
+    if(!resume)store.set('open','');
     return}
   if(!anim&&document.activeElement&&document.activeElement.id==='find')return; /* never redraw under someone typing */
+  if(!resume)store.set('open',open||'');
   welcomed=false;const c=open&&classes.filter(x=>x.key===open)[0];
   put(app,'<div class="k">'+(view==='courses'?courses(t):view==='instructors'?instructors(t):schedule(t))+'</div>'+(c?sheet(c,t):'')+(who?whoSheet(who,t):'')+(panel?setup():''));
 }
@@ -474,14 +480,15 @@ let minute=0;
 setInterval(()=>{
   const q=Date.now(),m=Math.floor(now()/MIN),mi=screenType()==='mini';
   if(mi){if(names&&q-last>30000){names=false;draw()}}
-  else if(!idle&&!panel&&q-last>get('idleSeconds',60)*1000){idle=true;home();if(document.activeElement)document.activeElement.blur();draw();return}
+  else if(!idle&&!panel&&q-last>get('idleSeconds',300)*1000&&stays(now())){if(who){who=null;draw()}} /* an open class stays up until it ends */
+  else if(!idle&&!panel&&q-last>get('idleSeconds',300)*1000){idle=true;home();if(document.activeElement)document.activeElement.blur();draw();return}
   if(m!==minute||(!mi&&idle)){minute=m;draw()}
 },1000);
 setInterval(()=>{if(screenType()==='mini'&&!names&&!panel){turn++;draw(true)}},Math.max(4,get('miniSeconds',10))*1000);
 setInterval(refresh,Math.max(1,get('refreshMinutes',5))*MIN);
 if(get('dataUrl',''))refresh();
 if(url.view){idle=false}
-home();fit();minute=Math.floor(now()/MIN);draw(true);
+home();comeBack();fit();minute=Math.floor(now()/MIN);draw(true);
 })();
 </script>
 </body>

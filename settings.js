@@ -24,7 +24,7 @@ window.SGS_SETTINGS = {
   },
 
   touch: true,               /* false hides "Touch to find your class" on screens without touch */
-  idleSeconds: 60,           /* back to the welcome scene after this long without a touch */
+  idleSeconds: 300,          /* back to the welcome scene after this long without a touch. An open class stays until it ends */
   miniSeconds: 10,           /* how long a mini screen shows each class */
   motion: true,              /* false if an older screen feels slow */
   zoom: 1,                   /* 1.1 makes everything 10% larger */
