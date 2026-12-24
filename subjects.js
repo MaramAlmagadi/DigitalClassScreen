@@ -395,5 +395,16 @@ window.subjectsMap = {
     description:
       "This program prepares participants to meet DG CBTA requirements for baggage representatives and aircraft turnaround coordinators in assigned functions, supporting the safe transportation of DG."
   },
-
+  "GN010": {
+    title: "Train the Trainer",
+    description: ""
+  },
+  "GN201": {
+    title: "Safety Management System (SMS) Advanced",
+    description: ""
+  },
+  "PX005": {
+    title: "Service Image",
+    description: ""
+  },
 };
